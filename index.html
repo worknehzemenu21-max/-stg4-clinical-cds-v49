@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EBDT Clinical Platform — STG 4th Ed. (Pages 510–692)</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; }
+    header {
+      background: #0f4c81; color: #fff; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 1.1rem; }
+    .nav-tabs { display: flex; gap: 8px; }
+    .nav-tabs button {
+      border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+      font-weight: 600; background: rgba(255,255,255,0.2); color: #fff;
+    }
+    .nav-tabs button.active { background: #fff; color: #0f4c81; }
+    main { max-width: 920px; margin: 20px auto; padding: 0 14px; }
+    .card {
+      background: #fff; border-radius: 10px; padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); margin-bottom: 16px;
+    }
+    h2 { margin-top: 0; font-size: 1.2rem; }
+    .meta { color: #475569; font-size: 0.9rem; margin-bottom: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 0.95rem; margin-bottom: 14px; background: #fff;
+    }
+    .btn {
+      background: #0f4c81; color: #fff; border: none; padding: 12px 18px;
+      border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%;
+    }
+    .btn:hover { background: #09355c; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .tx-box {
+      border-left: 4px solid #0f4c81; background: #f8fafc;
+      padding: 12px 16px; border-radius: 6px; margin-bottom: 12px;
+    }
+    .tx-box.second { border-left-color: #d97706; }
+    .tx-box.nutritional { border-left-color: #0284c7; }
+    .tx-box.non-pharma { border-left-color: #059669; }
+    .tx-box.avoid { border-left-color: #dc2626; background: #fef2f2; }
+    .tx-box h3 { margin: 0 0 8px 0; font-size: 1rem; }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin-bottom: 6px; line-height: 1.45; }
+    .empty { color: #64748b; text-align: center; padding: 24px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>EBDT Clinical Platform (STG 4th Ed. — Pages 510–692)</h1>
+    <div class="nav-tabs">
+      <button id="tab-page1" class="active" onclick="showPage('page1')">Page 1: Diagnosis</button>
+      <button id="tab-page2" onclick="showPage('page2')">Page 2: Treatment Options</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="page1" class="page active">
+      <div class="card">
+        <h2>ዲያግኖሲስ ይምረጡ እና ያስቀምጡ (Pages 510–692)</h2>
+        <p class="meta">ዲያግኖሲሱን ሲያስቀምጡ ቀጣይ የሕክምና አማራጮች (Treatment Options) በ Page 2 ላይ ይመጣሉ።</p>
+
+        <label for="searchInput">ፍለጋ (በእንግሊዝኛ፣ በአማርኛ ወይም በገጽ)</label>
+        <input id="searchInput" type="text" placeholder="ለምሳሌ: AKI, Gout, 572, ሳንባ ምች..." oninput="filterDiagnoses()" />
+
+        <label for="diagnosisSelect">ዲያግኖሲስ</label>
+        <select id="diagnosisSelect"></select>
+
+        <button class="btn" onclick="saveDiagnosis()">ዲያግኖሲስ አስቀምጥ → Treatment Options አምጣ</button>
+      </div>
+    </section>
+
+    <section id="page2" class="page">
+      <div class="card" id="treatmentOutput">
+        <p class="empty">እባክዎ መጀመሪያ በ Page 1 ላይ ዲያግኖሲስ መርጠው ያስቀምጡ።</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STG4_PAGES_510_TO_692 = [
+      {
+        "id": "STG4-CH09-9.1", "chapter": 9,
+        "chapterTitleEn": "KIDNEY AND URINARY TRACT DISORDERS", "chapterTitleAm": "የኩላሊት እና የሽንት ቧንቧ በሽታዎች",
+        "section": "9.1", "diagnosisEn": "ACUTE KIDNEY INJURY (AKI)", "diagnosisAm": "ድንገተኛ የኩላሊት ጉዳት (AKI)", "page": 510,
+        "firstLinePharmacological": [
+          "IV Crystalloid fluids (Prerenal / volume depletion — individualized per volume status, IV, until euvolemia restored)",
+          "Calcium gluconate / Insulin + Dextrose (Acute hyperkalemia — per STG/acute protocol, IV STAT / as indicated)"
+        ],
+        "secondLinePharmacological": [
+          "Hemodialysis / Renal Replacement Therapy (Refractory hyperkalemia, severe acidosis, volume overload/pulmonary edema, uremia — per nephrology protocol)"
+        ],
+        "nutritional": [
+          "የፈሳሽ፣ የሶዲየም፣ የፖታሲየም እና እንደ ደረጃው የፕሮቲን አወሳሰድን በክሊኒካል ሁኔታ ማስተካከል"
+        ],
+        "nonPharmacological": [
+          "Strict intake/output monitoring",
+          "ለከባድ ጉዳት ወይም ዲያሊሲስ ፈጣን ሪፈራል"
+        ],
+        "thingsToAvoid": [
+          "Nephrotoxic drugs (NSAIDs, aminoglycosides, contrast agents ያስፈላጊነት ሳይረጋገጥ)",
+          "ከመጠን በላይ ፈሳሽ በ volume overload / pulmonary edema ጊዜ"
+        ]
+      },
+      {
+        "id": "STG4-CH09-9.2", "chapter": 9,
+        "chapterTitleEn": "KIDNEY AND URINARY TRACT DISORDERS", "chapterTitleAm": "የኩላሊት እና የሽንት ቧንቧ በሽታዎች",
+        "section": "9.2", "diagnosisEn": "CHRONIC KIDNEY DISEASE (CKD)", "diagnosisAm": "ሥር የሰደደ የኩላሊት በሽታ (CKD)", "page": 514,
+        "firstLinePharmacological": [
+          "ACE inhibitor or ARB (CKD with albuminuria/proteinuria or diabetes/hypertension — titrated per STG, PO once or twice daily, long-term)",
+          "Iron supplementation ± ESA (CKD-associated anemia — per hemoglobin/iron indices & STG, PO/IV or SC)"
+        ],
+        "secondLinePharmacological": [
+          "Phosphate binders / Active Vitamin D (CKD-MBD — per serum PO4/Ca/PTH & STG, PO)",
+          "Hemodialysis / Peritoneal Dialysis / Kidney Transplant (ESKD / uremic symptoms — per nephrology prescription)"
+        ],
+        "nutritional": [
+          "የጨው (sodium) ገደብ እና እንደ CKD ደረጃና dialysis ሁኔታ የፕሮቲን፣ ፖታሲየም እና ፎስፌት አመጋገብ ማስተካከል"
+        ],
+        "nonPharmacological": [
+          "መድኃኒቶችን በ eGFR መሠረት ማስተካከል እና ለ dialysis/transplant ቅድመ ዝግጅት"
+        ],
+        "thingsToAvoid": [
+          "ማጨስ (smoking) እና nephrotoxins (NSAIDs, የባህል መድኃኒቶች)",
+          "High-potassium / high-phosphate ምግቦች hyperkalemia ወይም hyperphosphatemia ሲኖር"
+        ]
+      },
+      {
+        "id": "STG4-CH09-9.3", "chapter": 9,
+        "chapterTitleEn": "KIDNEY AND URINARY TRACT DISORDERS", "chapterTitleAm": "የኩላሊት እና የሽንት ቧንቧ በሽታዎች",
+        "section": "9.3", "diagnosisEn": "ELECTROLYTE ABNORMALITIES", "diagnosisAm": "የኤሌክትሮላይት መዛባቶች", "page": 521,
+        "firstLinePharmacological": [
+          "Potassium chloride (Hypokalemia — per K+ level and STG safety limits, PO or controlled IV until corrected)",
+          "Calcium gluconate + Insulin/Dextrose (Severe hyperkalemia — per acute protocol, IV STAT)",
+          "Hypertonic saline (3% NaCl) or appropriate fluid (Severe symptomatic hyponatremia — controlled rate per STG correction limits, IV / PO)"
+        ],
+        "secondLinePharmacological": [
+          "Cation exchange resin / Bisphosphonate / Calcitonin / Hemodialysis (Refractory or severe electrolyte abnormalities — per indication and STG)"
+        ],
+        "nutritional": [
+          "እንደ መዛባቱ ዓይነት (hypokalemia/hyperkalemia/hyponatremia) ፈሳሽ፣ ጨው ወይም ፖታሲየም የያዙ ምግቦችን በጥንቃቄ ማስተካከል"
+        ],
+        "nonPharmacological": [
+          "ፈሳሽ እና ኤሌክትሮላይት ሚዛን በቅርብ መከታተል"
+        ],
+        "thingsToAvoid": [
+          "ኤሌክትሮላይትን በጣም በፍጥነት ማስተካከል (በተለይ hyponatremia ላይ osmotic demyelination እንዳይከሰት)",
+          "ያለ ክትትል potassium ወይም diuretics መውሰድ"
+        ]
+      },
+      {
+        "id": "STG4-CH09-9.4", "chapter": 9,
+        "chapterTitleEn": "KIDNEY AND URINARY TRACT DISORDERS", "chapterTitleAm": "የኩላሊት እና የሽንት ቧንቧ በሽታዎች",
+        "section": "9.4", "diagnosisEn": "GLOMERULAR DISEASES", "diagnosisAm": "የግሎሜሩላር በሽታዎች", "page": 543,
+        "firstLinePharmacological": [
+          "ACE inhibitor or ARB (Proteinuria / hypertension — per STG, PO once or twice daily, long-term)",
+          "Loop / Thiazide diuretic (Edema / volume overload — per edema severity and STG, PO or IV)",
+          "Prednisolone (Steroid-responsive glomerular disease — per weight and specific glomerulopathy, PO tapering course per STG)"
+        ],
+        "secondLinePharmacological": [
+          "Immunosuppressants: Cyclophosphamide / MMF / Calcineurin inhibitor / Rituximab (Steroid-resistant, steroid-dependent, or relapsing glomerular disease — per specialist/STG protocol, PO or IV)"
+        ],
+        "nutritional": [
+          "Low-sodium diet (ጨው መቀነስ) እና እንደ ኩላሊት/ፕሮቲን ሁኔታ የተመጣጠነ ፕሮቲን አመጋገብ"
+        ],
+        "nonPharmacological": [
+          "ዕለታዊ ክብደት እና የፈሳሽ መጠን መከታተል፣ የኢንፌክሽን እና thrombosis መከላከል"
+        ],
+        "thingsToAvoid": [
+          "ከመጠን በላይ ጨው እና ያለ ሐኪም ትዕዛዝ prednisolone በድንገት ማቆም"
+        ]
+      },
+      {
+        "id": "STG4-CH09-9.5", "chapter": 9,
+        "chapterTitleEn": "KIDNEY AND URINARY TRACT DISORDERS", "chapterTitleAm": "የኩላሊት እና የሽንት ቧንቧ በሽታዎች",
+        "section": "9.5", "diagnosisEn": "BENIGN PROSTATIC HYPERPLASIA (BPH)", "diagnosisAm": "የፕሮስቴት እጢ ማበጥ (BPH)", "page": 552,
+        "firstLinePharmacological": [
+          "Alpha-1 blocker e.g. Tamsulosin / Doxazosin (Symptomatic BPH LUTS — per STG e.g. tamsulosin 0.4 mg, PO once daily, ongoing)",
+          "5-alpha reductase inhibitor e.g. Finasteride (Enlarged prostate / long-term progression prevention — per STG e.g. 5 mg, PO once daily, long-term)"
+        ],
+        "secondLinePharmacological": [
+          "Antimuscarinic / Beta-3 agonist or TURP (Persistent storage LUTS after ruling out high PVR or BPH complications — per drug or surgical indication)"
+        ],
+        "nutritional": [
+          "ከመተኛት በፊት ፈሳሽ መቀነስ፣ ካፌይን እና አልኮሆል መቀነስ"
+        ],
+        "nonPharmacological": [
+          "Double voiding፣ የሽንት መቋጠር ሲኖር catheterization እና ወደ urology መላክ"
+        ],
+        "thingsToAvoid": [
+          "በምሽት ከመተኛት በፊት ብዙ ፈሳሽ መውሰድ፣ አልኮሆል/ካፌይን እና ሽንትን የሚያቆጥሩ መድኃኒቶች (በጥንቃቄ)"
+        ]
+      },
+      {
+        "id": "STG4-CH09-9.6", "chapter": 9,
+        "chapterTitleEn": "KIDNEY AND URINARY TRACT DISORDERS", "chapterTitleAm": "የኩላሊት እና የሽንት ቧንቧ በሽታዎች",
+        "section": "9.6", "diagnosisEn": "URINARY INCONTINENCE (UI)", "diagnosisAm": "ያለፍቃድ የሽንት መፍሰስ (UI)", "page": 558,
+        "firstLinePharmacological": [
+          "Antimuscarinic e.g. Oxybutynin / Tolterodine (Urge urinary incontinence / overactive bladder — per STG, PO daily or divided doses, trial and review)"
+        ],
+        "secondLinePharmacological": [
+          "Beta-3 agonist Mirabegron / Surgical or Catheterization therapy (Refractory urge UI, stress UI, or overflow UI — per indication and STG)"
+        ],
+        "nutritional": [
+          "ካፌይን፣ አልኮሆል እና ፊኛን የሚያበሳጩ መጠጦችን መቀነስ፤ የክብደት ቁጥጥር"
+        ],
+        "nonPharmacological": [
+          "Pelvic floor muscle (Kegel) exercises፣ Bladder training እና Timed/prompted voiding"
+        ],
+        "thingsToAvoid": [
+          "ከመጠን በላይ ካፌይን/አልኮሆል እና የቆዳ መቆጣትን የሚያባብሱ ንጽህና እጥረት"
+        ]
+      },
+      {
+        "id": "STG4-CH09-9.7", "chapter": 9,
+        "chapterTitleEn": "KIDNEY AND URINARY TRACT DISORDERS", "chapterTitleAm": "የኩላሊት እና የሽንት ቧንቧ በሽታዎች",
+        "section": "9.7", "diagnosisEn": "UROLITHIASIS/NEPHROLITHIASIS", "diagnosisAm": "የኩላሊት እና የሽንት ቧንቧ ጠጠር (Urolithiasis/Nephrolithiasis)", "page": 564,
+        "firstLinePharmacological": [
+          "NSAID e.g. Diclofenac or Opioid (Acute renal colic pain — per STG, IM/IV/PO, short-term until pain controlled)",
+          "Tamsulosin (Medical expulsive therapy for ureteral stone — 0.4 mg per STG, PO once daily)"
+        ],
+        "secondLinePharmacological": [
+          "Potassium citrate / Thiazide / ESWL / Ureteroscopy / PCNL (Stone recurrence prevention or non-passing/obstructing/infected stones — per stone profile or urologic procedure)"
+        ],
+        "nutritional": [
+          "በቂ ውሃ በመጠጣት የሽንት መጠንን በቀን ≥ 2–2.5 L ማድረስ እና የጨው መጠን መቀነስ"
+        ],
+        "nonPharmacological": [
+          "ድንጋይን በማጣሪያ አጣርቶ ማስመርመር፣ fever/sepsis ወይም anuria ካለ አስቸኳይ ሪፈራል"
+        ],
+        "thingsToAvoid": [
+          "ውሃ በቂ አለመጠጣት (fluid restriction ካልተሰጠ በስተቀር) እና ከመጠን በላይ ጨው"
+        ]
+      },
+      {
+        "id": "STG4-CH10-10.1", "chapter": 10,
+        "chapterTitleEn": "RHEUMATOLOGIC DISORDERS", "chapterTitleAm": "የሩማቶሎጂ በሽታዎች",
+        "section": "10.1", "diagnosisEn": "OVERVIEW ON CONNECTIVE TISSUE DISEASES", "diagnosisAm": "የኮኔክቲቭ ቲሹ በሽታዎች አጠቃላይ እይታ", "page": 570,
+        "firstLinePharmacological": [
+          "NSAIDs / Prednisolone / Hydroxychloroquine (Inflammatory symptoms, flares, and baseline CTD control — per specific CTD and STG, PO)"
+        ],
+        "secondLinePharmacological": [
+          "Steroid-sparing immunosuppressants: Azathioprine / Methotrexate / MMF (Severe or organ-threatening connective tissue disease — per specialist/STG protocol, PO or IV, long-term with monitoring)"
+        ],
+        "nutritional": [
+          "የተመጣጠነ ምግብ፣ የአጥንት ጤና (calcium/vitamin D እንደ አስፈላጊነቱ) እና የክብደት ሚዛን"
+        ],
+        "nonPharmacological": [
+          "መገጣጠሚያን መጠበቅ፣ physiotherapy፣ UV protection እና ወደ rheumatologist መላክ"
+        ],
+        "thingsToAvoid": [
+          "ማጨስ (smoking) እና ያለ ክትትል immunosuppressants/steroids ማቆም"
+        ]
+      },
+      {
+        "id": "STG4-CH10-10.2", "chapter": 10,
+        "chapterTitleEn": "RHEUMATOLOGIC DISORDERS", "chapterTitleAm": "የሩማቶሎጂ በሽታዎች",
+        "section": "10.2", "diagnosisEn": "GOUT", "diagnosisAm": "ጋውት (Gout)", "page": 572,
+        "firstLinePharmacological": [
+          "NSAID e.g. Indomethacin / Naproxen or Colchicine or Corticosteroid (Acute gouty arthritis flare — per STG, PO or Intra-articular until flare resolves)"
+        ],
+        "secondLinePharmacological": [
+          "Allopurinol + Flare prophylaxis with Colchicine/NSAID (Chronic urate-lowering therapy — start low and titrate per serum uric acid & STG, PO once daily, long-term)"
+        ],
+        "nutritional": [
+          "Purine የበዛባቸውን ምግቦች (organ meats, certain seafood) እና alcohol (በተለይ beer) መቀነስ፤ በቂ ውሃ መጠጣት"
+        ],
+        "nonPharmacological": [
+          "በ acute attack ወቅት መገጣጠሚያን ማሳረፍ እና ice pack ማድረግ"
+        ],
+        "thingsToAvoid": [
+          "አልኮሆል (በተለይ ቢራ)፣ ከፍተኛ purine ያላቸው ምግቦች እና በ acute flare ወቅት Allopurinolን አዲስ መጀመር"
+        ]
+      },
+      {
+        "id": "STG4-CH10-10.3", "chapter": 10,
+        "chapterTitleEn": "RHEUMATOLOGIC DISORDERS", "chapterTitleAm": "የሩማቶሎጂ በሽታዎች",
+        "section": "10.3", "diagnosisEn": "OSTEOARTHRITIS", "diagnosisAm": "ኦስቲዮአርትራይተስ (Osteoarthritis)", "page": 578,
+        "firstLinePharmacological": [
+          "Topical or Oral NSAID / Paracetamol (Osteoarthritis joint pain — lowest effective dose per STG, Topical or PO, as needed or scheduled)"
+        ],
+        "secondLinePharmacological": [
+          "Intra-articular corticosteroid or Joint replacement surgery (Refractory symptomatic osteoarthritis / end-stage joint damage — per joint or surgical indication)"
+        ],
+        "nutritional": [
+          "ክብደት መቀነስ (overweight/obese ከሆኑ) እና የተመጣጠነ አመጋገብ"
+        ],
+        "nonPharmacological": [
+          "Low-impact aerobic እና joint strengthening exercises፣ physical therapy እና assistive devices"
+        ],
+        "thingsToAvoid": [
+          "በመገጣጠሚያ ላይ ከፍተኛ ጫና የሚፈጥሩ እንቅስቃሴዎች እና NSAIDs በከፍተኛ መጠን ወይም ያለ ጥንቃቄ"
+        ]
+      },
+      {
+        "id": "STG4-CH10-10.4", "chapter": 10,
+        "chapterTitleEn": "RHEUMATOLOGIC DISORDERS", "chapterTitleAm": "የሩማቶሎጂ በሽታዎች",
+        "section": "10.4", "diagnosisEn": "SYSTEMIC LUPUS ERYTHEMATOUS (SLE) (LUPUS)", "diagnosisAm": "ሲስተሚክ ሉፐስ ኤሪቲማቶሰስ (SLE / Lupus)", "page": 581,
+        "firstLinePharmacological": [
+          "Hydroxychloroquine (Baseline SLE therapy — per weight and STG with ophthalmic monitoring, PO once daily, long-term)",
+          "Corticosteroids / NSAIDs (Acute SLE flares — titrated to flare severity per STG, PO or IV, taper as controlled)"
+        ],
+        "secondLinePharmacological": [
+          "Mycophenolate mofetil / Azathioprine / Cyclophosphamide (Lupus nephritis or severe/refractory SLE — per organ protocol and STG, PO or IV)"
+        ],
+        "nutritional": [
+          "የተመጣጠነ ምግብ፣ የአጥንት ጤና ድጋፍ እና እንደ ኩላሊት/BP ሁኔታ ጨው ማስተካከል"
+        ],
+        "nonPharmacological": [
+          "Sunscreens (broad-spectrum SPF) እና protective clothing፣ inactivated vaccination እና regular monitoring"
+        ],
+        "thingsToAvoid": [
+          "ቀጥተኛ የፀሐይ ብርሃን (UV exposure) ያለ መከላከያ እና ማጨስ"
+        ]
+      },
+      {
+        "id": "STG4-CH10-10.5", "chapter": 10,
+        "chapterTitleEn": "RHEUMATOLOGIC DISORDERS", "chapterTitleAm": "የሩማቶሎጂ በሽታዎች",
+        "section": "10.5", "diagnosisEn": "RAYNAUD’S PHENOMENON", "diagnosisAm": "ሬይኖድስ ፊኖሜኖን (Raynaud’s Phenomenon)", "page": 585,
+        "firstLinePharmacological": [
+          "Nifedipine or Amlodipine (Symptomatic Raynaud's phenomenon — per STG, PO once or twice daily per formulation, seasonal or ongoing)"
+        ],
+        "secondLinePharmacological": [
+          "Sildenafil / Losartan / Prostacyclin analogue (Refractory Raynaud's or digital ischemia/ulcers — per specialist/STG protocol, PO or IV)"
+        ],
+        "nutritional": [
+          "ሙቅ መጠጦች እና የተመጣጠነ ምግብ፤ ካፌይን/አልኮሆል መቀነስ"
+        ],
+        "nonPharmacological": [
+          "ሙቀት መጠበቅ (gloves, socks, warm environments) እና cold/vibration ማስወገድ"
+        ],
+        "thingsToAvoid": [
+          "ማጨስ (smoking) እና vasoconstrictors (ergots, decongestants, non-selective beta-blockers)"
+        ]
+      },
+      {
+        "id": "STG4-CH10-10.6", "chapter": 10,
+        "chapterTitleEn": "RHEUMATOLOGIC DISORDERS", "chapterTitleAm": "የሩማቶሎጂ በሽታዎች",
+        "section": "10.6", "diagnosisEn": "RHEUMATOID ARTHRITIS (RA)", "diagnosisAm": "ሩማቶይድ አርትራይተስ (RA)", "page": 587,
+        "firstLinePharmacological": [
+          "Methotrexate + Folic acid (First-line DMARD for Rheumatoid Arthritis — per STG with folic acid supplementation, PO or SC once weekly, long-term with lab monitoring)",
+          "Short-course Corticosteroid or NSAID (Bridging relief of synovitis/flares — low-to-moderate per STG, PO short-term bridging)"
+        ],
+        "secondLinePharmacological": [
+          "Combination cDMARDs or Biologic / Targeted synthetic DMARD (Inadequate response or intolerance to initial MTX — per specialist/STG protocol, PO, SC, or IV, long-term)"
+        ],
+        "nutritional": [
+          "የተመጣጠነ ምግብ፣ የአጥንት ጤና ድጋፍ እና cardiovascular risk የሚቀንስ አመጋገብ"
+        ],
+        "nonPharmacological": [
+          "Treat-to-target ክትትል፣ physical/occupational therapy እና joint protection"
+        ],
+        "thingsToAvoid": [
+          "ማጨስ (smoking) እና Methotrexateን በየቀኑ መውሰድ (በሳምንት አንድ ቀን ብቻ ነው)"
+        ]
+      },
+      {
+        "id": "STG4-CH11-11.1", "chapter": 11,
+        "chapterTitleEn": "NEUROLOGICAL DISORDERS", "chapterTitleAm": "የነርቭ በሽታዎች",
+        "section": "11.1", "diagnosisEn": "DEMENTIA", "diagnosisAm": "ዲመንሺያ (Dementia)", "page": 594,
+        "firstLinePharmacological": [
+          "Cholinesterase inhibitor e.g. Donepezil (Mild-to-moderate Alzheimer's / mixed dementia — per STG titration, PO once daily, ongoing per response)"
+        ],
+        "secondLinePharmacological": [
+          "Memantine or Cautious low-dose Antipsychotic (Moderate-to-severe cognitive decline or severe refractory behavioral symptoms — per STG, PO once or twice daily)"
+        ],
+        "nutritional": [
+          "በቂ ፈሳሽ እና የተመጣጠነ ምግብ በማቅረብ dehydration እና weight loss መከላከል"
+        ],
+        "nonPharmacological": [
+          "Cognitive stimulation፣ structured daily routine፣ home safety እና caregiver support"
+        ],
+        "thingsToAvoid": [
+          "አላስፈላጊ anticholinergic መድኃኒቶች እና የመውደቅ/የመጥፋት አደጋ የሚፈጥሩ አካባቢዎች"
+        ]
+      },
+      {
+        "id": "STG4-CH11-11.2", "chapter": 11,
+        "chapterTitleEn": "NEUROLOGICAL DISORDERS", "chapterTitleAm": "የነርቭ በሽታዎች",
+        "section": "11.2", "diagnosisEn": "HEADACHE", "diagnosisAm": "ራስ ምታት (Headache)", "page": 597,
+        "firstLinePharmacological": [
+          "NSAID e.g. Ibuprofen/Naproxen / Paracetamol / Triptan (Acute tension-type headache or migraine attack — per STG, PO at onset / PRN per limits)",
+          "Propranolol / Amitriptyline / Topiramate (Frequent migraine prophylaxis — per STG, PO once or twice daily, several months then reassess)"
+        ],
+        "secondLinePharmacological": [
+          "High-flow Oxygen + Sumatriptan / Verapamil or Specialist therapy (Cluster headache or refractory headache — per STG/specialist, Inhalation, SC/PO, or PO)"
+        ],
+        "nutritional": [
+          "ምግብ አለመዝለል (skipping meals) ማስወገድ፣ በቂ ውሃ መጠጣት እና trigger ምግቦች/ካፌይን መቆጣጠር"
+        ],
+        "nonPharmacological": [
+          "Regular sleep፣ stress management እና red flags ሲኖሩ አስቸኳይ ምርመራ"
+        ],
+        "thingsToAvoid": [
+          "የህመም ማስታገሻ መድኃኒቶችን ከመጠን በላይ ማብዛት (medication-overuse headache)"
+        ]
+      },
+      {
+        "id": "STG4-CH11-11.3", "chapter": 11,
+        "chapterTitleEn": "NEUROLOGICAL DISORDERS", "chapterTitleAm": "የነርቭ በሽታዎች",
+        "section": "11.3", "diagnosisEn": "MOVEMENT DISORDERS", "diagnosisAm": "የእንቅስቃሴ መታወክ (Movement Disorders)", "page": 609,
+        "firstLinePharmacological": [
+          "Levodopa / Carbidopa (Symptomatic Parkinson's disease — titrated per STG, PO divided doses daily, long-term)",
+          "Propranolol or Primidone (Essential tremor — per STG, PO once or twice daily, ongoing)"
+        ],
+        "secondLinePharmacological": [
+          "Dopamine agonist / MAO-B inhibitor / Trihexyphenidyl / Biperiden (Adjunctive PD therapy, tremor, or acute drug-induced dystonia — per STG, PO, IM, or IV)"
+        ],
+        "nutritional": [
+          "የመዋጥ ችግር (dysphagia) ካለ በጥንቃቄ የተዘጋጀ ምግብ/ፈሳሽ እና በቂ ፋይበር/ውሃ ለ constipation"
+        ],
+        "nonPharmacological": [
+          "Physical/occupational therapy፣ balance/gait training እና fall prevention"
+        ],
+        "thingsToAvoid": [
+          "Dopamine-blocking drugs (እንደ metoclopramide ወይም typical antipsychotics በ Parkinsonism ላይ)"
+        ]
+      },
+      {
+        "id": "STG4-CH11-11.4", "chapter": 11,
+        "chapterTitleEn": "NEUROLOGICAL DISORDERS", "chapterTitleAm": "የነርቭ በሽታዎች",
+        "section": "11.4", "diagnosisEn": "SEIZURE DISORDER AND EPILEPSY", "diagnosisAm": "የሚጥል በሽታ እና ኤፒሌፕሲ (Seizure Disorder and Epilepsy)", "page": 615,
+        "firstLinePharmacological": [
+          "Carbamazepine / Sodium valproate / Lamotrigine / Levetiracetam (Epilepsy monotherapy per seizure type & patient profile — titrated per STG, PO once or twice daily, long-term)"
+        ],
+        "secondLinePharmacological": [
+          "Benzodiazepine followed by Phenytoin / Phenobarbital / Levetiracetam (Status epilepticus or refractory seizures — per emergency/STG protocol, IV/PR/IM then IV/PO)"
+        ],
+        "nutritional": [
+          "የተመጣጠነ አመጋገብ እና folic acid በ childbearing women"
+        ],
+        "nonPharmacological": [
+          "መድኃኒትን በየቀኑ ሳያቋርጡ መውሰድ፣ seizure first-aid እና driving/water/height safety"
+        ],
+        "thingsToAvoid": [
+          "መድኃኒትን በድንገት ማቋረጥ፣ sleep deprivation እና አልኮሆል"
+        ]
+      },
+      {
+        "id": "STG4-CH11-11.5", "chapter": 11,
+        "chapterTitleEn": "NEUROLOGICAL DISORDERS", "chapterTitleAm": "የነርቭ በሽታዎች",
+        "section": "11.5", "diagnosisEn": "CEREBROVASCULAR DISEASE", "diagnosisAm": "የአንጎል የደም ዝውውር በሽታ / ስትሮክ (Cerebrovascular Disease)", "page": 619,
+        "firstLinePharmacological": [
+          "Aspirin / Clopidogrel + High-intensity Statin (Acute ischemic stroke/TIA and secondary prevention after excluding hemorrhage — per STG, PO once daily, long-term)"
+        ],
+        "secondLinePharmacological": [
+          "Anticoagulant Warfarin / DOAC or Carotid/Neurosurgical intervention (Cardioembolic stroke, severe carotid stenosis, or hemorrhagic indication — per timing/STG/specialist)"
+        ],
+        "nutritional": [
+          "Dysphagia screening ካለፈ በኋላ ብቻ ምግብ/ፈሳሽ መስጠት፤ ጨው እና saturated fat መቀነስ"
+        ],
+        "nonPharmacological": [
+          "Rapid triage፣ early physiotherapy/rehabilitation፣ DVT prophylaxis እና risk factor control"
+        ],
+        "thingsToAvoid": [
+          "የመዋጥ ምርመራ (dysphagia screen) ሳይደረግ በአፍ ምግብ ወይም መድኃኒት መስጠት፣ እና hemorrhage ሳይጣራ antithrombotic መጀመር"
+        ]
+      },
+      {
+        "id": "STG4-CH11-11.6", "chapter": 11,
+        "chapterTitleEn": "NEUROLOGICAL DISORDERS", "chapterTitleAm": "የነርቭ በሽታዎች",
+        "section": "11.6", "diagnosisEn": "VERTIGO", "diagnosisAm": "ቨርቲጎ / የመሽከርከር ማዞር (Vertigo)", "page": 626,
+        "firstLinePharmacological": [
+          "Antihistamine / Antiemetic e.g. Dimenhydrinate / Promethazine / Meclizine (Acute vertigo and nausea/vomiting — per STG, PO or IM/IV every 6–8 hours PRN, short-term 1–3 days)"
+        ],
+        "secondLinePharmacological": [
+          "Etiology-specific therapy / Vestibular rehabilitation (Central cause or persistent vestibular dysfunction — per cause/protocol)"
+        ],
+        "nutritional": [
+          "ማቅለሽለሽ/ማስታወክ ሲኖር ቀስ በቀስ በቂ ፈሳሽ እና ቀላል ምግብ መውሰድ"
+        ],
+        "nonPharmacological": [
+          "Canalith repositioning maneuver (Epley maneuver) ለ BPPV፣ vestibular exercises እና fall precautions"
+        ],
+        "thingsToAvoid": [
+          "Vestibular suppressants / antiemeticsን ለረጅም ጊዜ መጠቀም (central compensation እንዳይዘገይ)"
+        ]
+      },
+      {
+        "id": "STG4-CH11-11.7", "chapter": 11,
+        "chapterTitleEn": "NEUROLOGICAL DISORDERS", "chapterTitleAm": "የነርቭ በሽታዎች",
+        "section": "11.7", "diagnosisEn": "GUILLAIN–BARRÉ SYNDROME (GBS)", "diagnosisAm": "ጊላን-ባሬ ሲንድሮም (GBS)", "page": 628,
+        "firstLinePharmacological": [
+          "Intravenous Immunoglobulin (IVIG) or Plasmapheresis (Acute Guillain-Barre Syndrome — per STG/weight protocol, IV / Plasma exchange standard course)"
+        ],
+        "secondLinePharmacological": [
+          "Mechanical ventilation / Neuropathic pain or Autonomic therapy (Respiratory compromise, neuropathic pain, or autonomic instability — per ICU/STG protocol)"
+        ],
+        "nutritional": [
+          "Bulbar/swallowing dysfunction ካለ aspiration ለመከላከል ተገቢ የአመጋገብ መንገድ እና ከፍተኛ ፕሮቲን/ካሎሪ ድጋፍ"
+        ],
+        "nonPharmacological": [
+          "ቀጣይነት ያለው የመተንፈስ አቅም እና vital signs ክትትል፣ DVT/pressure injury prophylaxis እና early rehab"
+        ],
+        "thingsToAvoid": [
+          "የመተንፈስ አቅም እየቀነሰ ሲሄድ ክትትል ማዘግየት ወይም ያለ swallowing assessment በአፍ መመገብ"
+        ]
+      },
+      {
+        "id": "STG4-CH11-11.8", "chapter": 11,
+        "chapterTitleEn": "NEUROLOGICAL DISORDERS", "chapterTitleAm": "የነርቭ በሽታዎች",
+        "section": "11.8", "diagnosisEn": "BELL‘S PALSY", "diagnosisAm": "ቤልስ ፓልሲ (Bell’s Palsy)", "page": 629,
+        "firstLinePharmacological": [
+          "Prednisolone (Acute Bell's palsy within 72 hours of onset — per STG, PO daily, 5–10 days)"
+        ],
+        "secondLinePharmacological": [
+          "Acyclovir or Valacyclovir with corticosteroid (Severe Bell's palsy per STG/specialist — per STG, PO, 5–7 days)"
+        ],
+        "nutritional": [
+          "ምግብ/ፈሳሽ በሚወሰድበት ጊዜ በተጎዳው በኩል እንዳይከማች ወይም እንዳይፈስ በጥንቃቄ መመገብ"
+        ],
+        "nonPharmacological": [
+          "Eye protection (artificial tears/ointment በቀን፣ eye patch/tape በምሽት) እና facial exercises"
+        ],
+        "thingsToAvoid": [
+          "ዓይንን ሳይጠብቁ መተው (corneal exposure/ulcer እንዳይፈጠር)"
+        ]
+      },
+      {
+        "id": "STG4-CH11-11.9", "chapter": 11,
+        "chapterTitleEn": "NEUROLOGICAL DISORDERS", "chapterTitleAm": "የነርቭ በሽታዎች",
+        "section": "11.9", "diagnosisEn": "LOW BACK PAIN", "diagnosisAm": "የታችኛው ጀርባ ህመም (Low Back Pain)", "page": 630,
+        "firstLinePharmacological": [
+          "NSAID or Paracetamol (Acute or chronic low back pain — per STG, PO scheduled or PRN, short-term / as needed)"
+        ],
+        "secondLinePharmacological": [
+          "Duloxetine / Gabapentin / Pregabalin / TCA (Chronic or neuropathic/radicular low back pain — per STG, PO once or twice daily per agent)"
+        ],
+        "nutritional": [
+          "የጤናማ ክብደት ጠባቂ አመጋገብ እና በቂ ፋይበር/ውሃ"
+        ],
+        "nonPharmacological": [
+          "Normal activity መቀጠል፣ physical therapy፣ core/back exercises እና ergonomics"
+        ],
+        "thingsToAvoid": [
+          "ረጅም ጊዜ የአልጋ እረፍት (prolonged bed rest)"
+        ]
+      },
+      {
+        "id": "STG4-CH12-12.1", "chapter": 12,
+        "chapterTitleEn": "ONCOLOGY", "chapterTitleAm": "የካንሰር በሽታዎች",
+        "section": "12.1", "diagnosisEn": "BREAST CANCER", "diagnosisAm": "የጡት ካንሰር (Breast Cancer)", "page": 633,
+        "firstLinePharmacological": [
+          "Surgery + Chemotherapy / Radiation / Endocrine therapy Tamoxifen or AI (Primary/locoregional and hormone-receptor-positive breast cancer — per oncology protocol and receptor status)"
+        ],
+        "secondLinePharmacological": [
+          "Anti-HER2 therapy e.g. Trastuzumab / Palliative systemic therapy (HER2-positive or metastatic/recurrent breast cancer — per oncology protocol)"
+        ],
+        "nutritional": [
+          "በሕክምና ወቅት ክብደት እና የጡንቻ ጥንካሬን የሚጠብቅ ከፍተኛ ፕሮቲን እና የተመጣጠነ ምግብ"
+        ],
+        "nonPharmacological": [
+          "Multidisciplinary oncology care፣ lymphedema prevention/arm physiotherapy እና psychosocial support"
+        ],
+        "thingsToAvoid": [
+          "በተጎዳው ክንድ ላይ ያለ ምክንያት BP መለካት፣ መርፌ መውጋት ወይም ጉዳት (lymphedema ካለ/ተጋላጭ ከሆነ)"
+        ]
+      },
+      {
+        "id": "STG4-CH12-12.2", "chapter": 12,
+        "chapterTitleEn": "ONCOLOGY", "chapterTitleAm": "የካንሰር በሽታዎች",
+        "section": "12.2", "diagnosisEn": "CERVICAL CANCER", "diagnosisAm": "የማኅጸን በር ካንሰር (Cervical Cancer)", "page": 636,
+        "firstLinePharmacological": [
+          "Radical surgery or Chemoradiation Cisplatin-based + RT (Early-stage or locally advanced cervical cancer — per oncology/FIGO protocol)"
+        ],
+        "secondLinePharmacological": [
+          "Palliative chemotherapy / Symptom control (Metastatic or recurrent cervical cancer — per oncology protocol)"
+        ],
+        "nutritional": [
+          "Iron-rich እና የተመጣጠነ ምግብ በደም ማነስ እና በ chemoradiation ወቅት"
+        ],
+        "nonPharmacological": [
+          "Oncology/gyne-oncology referral፣ pain/anemia care እና HPV vaccination/screening counseling"
+        ],
+        "thingsToAvoid": [
+          "የሕክምና ክትትል ማቋረጥ እና ማጨስ"
+        ]
+      },
+      {
+        "id": "STG4-CH12-12.3", "chapter": 12,
+        "chapterTitleEn": "ONCOLOGY", "chapterTitleAm": "የካንሰር በሽታዎች",
+        "section": "12.3", "diagnosisEn": "COLORECTAL CANCER", "diagnosisAm": "የኮሎሬክታል / የትልቁ አንጀት ካንሰር (Colorectal Cancer)", "page": 639,
+        "firstLinePharmacological": [
+          "Surgical resection ± Adjuvant Chemotherapy FOLFOX/CAPOX / Chemoradiation (Resectable colon or rectal cancer — per stage and oncology protocol)"
+        ],
+        "secondLinePharmacological": [
+          "Targeted therapy / Palliative chemotherapy / Metastasectomy (Metastatic or recurrent colorectal cancer — per molecular profile and oncology protocol)"
+        ],
+        "nutritional": [
+          "የተመጣጠነ ምግብ፣ anemia ካለ ብረት/ምግብ ድጋፍ እና እንደ stoma/obstruction ሁኔታ የፋይበር/ፈሳሽ ማስተካከል"
+        ],
+        "nonPharmacological": [
+          "Stoma care/education፣ nutritional support እና post-treatment surveillance"
+        ],
+        "thingsToAvoid": [
+          "Bow obstruction ወይም acute stoma/post-op ችግር ሲኖር ሳይገመገም ከባድ ምግብ መውሰድ"
+        ]
+      },
+      {
+        "id": "STG4-CH12-12.4", "chapter": 12,
+        "chapterTitleEn": "ONCOLOGY", "chapterTitleAm": "የካንሰር በሽታዎች",
+        "section": "12.4", "diagnosisEn": "HEPATOCELLULAR CARCINOMA", "diagnosisAm": "የጉበት ካንሰር / ሄፓቶሴሉላር ካርሲኖማ (Hepatocellular Carcinoma)", "page": 642,
+        "firstLinePharmacological": [
+          "Surgical resection / Liver transplant / RFA / TACE (Localized HCC with preserved liver function — per BCLC/oncology protocol)"
+        ],
+        "secondLinePharmacological": [
+          "Sorafenib / Lenvatinib or Best supportive care (Unresectable/advanced HCC — per oncology/Child-Pugh status, PO)"
+        ],
+        "nutritional": [
+          "Small frequent meals፣ ascites ካለ ጨው መቀነስ እና በቂ ካሎሪ/ፕሮቲን (encephalopathy ካለ በክትትል)"
+        ],
+        "nonPharmacological": [
+          "Chronic HBV/HCV antiviral care፣ cirrhosis/ascites/encephalopathy management እና multidisciplinary oncology care"
+        ],
+        "thingsToAvoid": [
+          "አልኮሆል (alcohol) እና hepatotoxic drugs / ያልተረጋገጡ ዕፅዋት"
+        ]
+      },
+      {
+        "id": "STG4-CH12-12.5", "chapter": 12,
+        "chapterTitleEn": "ONCOLOGY", "chapterTitleAm": "የካንሰር በሽታዎች",
+        "section": "12.5", "diagnosisEn": "PROSTATE CANCER", "diagnosisAm": "የፕሮስቴት ካንሰር (Prostate Cancer)", "page": 645,
+        "firstLinePharmacological": [
+          "Radical prostatectomy or Radiation therapy (± ADT) (Localized/locally advanced prostate cancer — per risk group and oncology/urology protocol)"
+        ],
+        "secondLinePharmacological": [
+          "Androgen Deprivation Therapy LHRH agonist/antagonist or orchiectomy (Advanced/metastatic prostate cancer — per oncology protocol, SC/IM or Surgical, long-term)"
+        ],
+        "nutritional": [
+          "Calcium እና Vitamin D በቂ መጠን፣ የተመጣጠነ አመጋገብ እና የክብደት/ሜታቦሊክ ቁጥጥር በ ADT ወቅት"
+        ],
+        "nonPharmacological": [
+          "Urinary/sexual dysfunction counseling፣ bone health/fracture prevention እና urology/oncology follow-up"
+        ],
+        "thingsToAvoid": [
+          "የአጥንት ጥንካሬ ክትትል ሳይደረግ ረጅም ADT መቆየት እና የመውደቅ አደጋ"
+        ]
+      },
+      {
+        "id": "STG4-CH12-12.6", "chapter": 12,
+        "chapterTitleEn": "ONCOLOGY", "chapterTitleAm": "የካንሰር በሽታዎች",
+        "section": "12.6", "diagnosisEn": "OVARIAN CANCER", "diagnosisAm": "የኦቫሪ / የእንቁላል ከረጢት ካንሰር (Ovarian Cancer)", "page": 649,
+        "firstLinePharmacological": [
+          "Cytoreductive surgery + Carboplatin / Paclitaxel (Primary ovarian cancer — per oncology protocol, Surgical and IV every 3 weeks)"
+        ],
+        "secondLinePharmacological": [
+          "PARP inhibitor / Bevacizumab / Second-line chemotherapy (Maintenance or recurrent/metastatic ovarian cancer — per oncology/biomarker protocol)"
+        ],
+        "nutritional": [
+          "High-protein small meals፣ ascites/bloating ምቾት የሚሰጥ አመጋገብ እና nutritional supplementation"
+        ],
+        "nonPharmacological": [
+          "Gyne-oncology care፣ ascites/symptom management እና BRCA genetic/psychosocial counseling"
+        ],
+        "thingsToAvoid": [
+          "የኬሞቴራፒ/ቀዶ-ህክምና ክትትል ማቋረጥ እና ከፍተኛ የሆድ መነፋት/ህመም ሲኖር ሳይመረመር መቆየት"
+        ]
+      },
+      {
+        "id": "STG4-CH13-13.1", "chapter": 13,
+        "chapterTitleEn": "PSYCHIATRIC DISORDERS", "chapterTitleAm": "የአእምሮ ጤና መታወክ",
+        "section": "13.1", "diagnosisEn": "ANXIETY DISORDERS, PTSD AND OCD", "diagnosisAm": "የጭንቀት መታወክ፣ PTSD እና OCD", "page": 655,
+        "firstLinePharmacological": [
+          "SSRI e.g. Sertraline / Fluoxetine (Anxiety disorders, PTSD, or OCD — per STG with higher doses often needed in OCD, PO once daily, several months to long-term)"
+        ],
+        "secondLinePharmacological": [
+          "Alternative SSRI/SNRI or Clomipramine for OCD (Inadequate response to first-line therapy — per STG, PO once or twice daily)"
+        ],
+        "nutritional": [
+          "ካፌይን እና አልኮሆል መቀነስ፤ መደበኛ የምግብ ሰዓት እና በቂ ውሃ"
+        ],
+        "nonPharmacological": [
+          "CBT፣ ERP (ለ OCD)፣ trauma-focused therapy (ለ PTSD) እና relaxation/sleep hygiene"
+        ],
+        "thingsToAvoid": [
+          "ከመጠን በላይ ካፌይን፣ አልኮሆል እና SSRIን በድንገት ማቆም"
+        ]
+      },
+      {
+        "id": "STG4-CH13-13.2", "chapter": 13,
+        "chapterTitleEn": "PSYCHIATRIC DISORDERS", "chapterTitleAm": "የአእምሮ ጤና መታወክ",
+        "section": "13.2", "diagnosisEn": "DEPRESSIVE DISORDERS", "diagnosisAm": "የመንፈስ ጭንቀት / ዲፕሬሽን (Depressive Disorders)", "page": 657,
+        "firstLinePharmacological": [
+          "SSRI e.g. Fluoxetine / Sertraline or TCA e.g. Amitriptyline (Moderate-to-severe depressive disorder — per STG, PO, at least 6–9 months after remission)"
+        ],
+        "secondLinePharmacological": [
+          "Alternative antidepressant / Augmentation or ECT (Partial/non-response or severe/suicidal depression — per STG/psychiatry protocol)"
+        ],
+        "nutritional": [
+          "የተመጣጠነ ምግብ፣ መደበኛ አመጋገብ እና አልኮሆል ማስወገድ"
+        ],
+        "nonPharmacological": [
+          "Psychotherapy (CBT, IPT)፣ psychoeducation፣ daily routine/activity እና suicide risk monitoring"
+        ],
+        "thingsToAvoid": [
+          "አልኮሆል/አደንዛዥ ዕፅ፣ መድኃኒትን በራስ ፈቃድ ማቋረጥ እና የራስን ጉዳት ሀሳብ ሲኖር ብቻ መቆየት"
+        ]
+      },
+      {
+        "id": "STG4-CH13-13.3", "chapter": 13,
+        "chapterTitleEn": "PSYCHIATRIC DISORDERS", "chapterTitleAm": "የአእምሮ ጤና መታወክ",
+        "section": "13.3", "diagnosisEn": "BIPOLAR SPECTRUM DISORDERS", "diagnosisAm": "ባይፖላር መታወክ (Bipolar Spectrum Disorders)", "page": 660,
+        "firstLinePharmacological": [
+          "Mood stabilizer Lithium / Sodium valproate or Antipsychotic Risperidone / Olanzapine / Haloperidol (Acute mania and bipolar maintenance — titrated per STG/therapeutic levels, PO or IM, long-term)"
+        ],
+        "secondLinePharmacological": [
+          "Combination mood stabilizer + antipsychotic or Lamotrigine / ECT (Inadequate monotherapy response or bipolar depression/refractory mania — per STG/psychiatry protocol)"
+        ],
+        "nutritional": [
+          "Lithium የሚወሰድ ከሆነ ድንገተኛ የጨው/ፈሳሽ ለውጥ ወይም dehydration ማስወገድ፤ አልኮሆል ማስወገድ"
+        ],
+        "nonPharmacological": [
+          "Psychoeducation፣ sleep regularity፣ relapse warning signs እና lithium/valproate lab monitoring"
+        ],
+        "thingsToAvoid": [
+          "አልኮሆል እና stimulants፣ የእንቅልፍ መዛባት እና mood stabilizerን በድንገት ማቆም"
+        ]
+      },
+      {
+        "id": "STG4-CH13-13.4", "chapter": 13,
+        "chapterTitleEn": "PSYCHIATRIC DISORDERS", "chapterTitleAm": "የአእምሮ ጤና መታወክ",
+        "section": "13.4", "diagnosisEn": "SCHIZOPHRENIA", "diagnosisAm": "ስኪዞፍሬንያ (Schizophrenia)", "page": 662,
+        "firstLinePharmacological": [
+          "Antipsychotic Haloperidol / Chlorpromazine / Risperidone / Olanzapine (Acute psychosis and maintenance in schizophrenia — lowest effective dose per STG, PO or IM, long-term)"
+        ],
+        "secondLinePharmacological": [
+          "Alternative antipsychotic / Long-acting injectable / Clozapine (Non-adherence, poor response, or treatment-resistant schizophrenia — per STG/ANC protocol, PO or IM depot, long-term)"
+        ],
+        "nutritional": [
+          "የተመጣጠነ ምግብ እና ክብደት/ስኳር/ሊፒድ ቁጥጥር (በተለይ atypical antipsychotics ላይ)"
+        ],
+        "nonPharmacological": [
+          "EPS ክትትል፣ family psychoeducation፣ CBT for psychosis እና social/vocational rehabilitation"
+        ],
+        "thingsToAvoid": [
+          "አልኮሆል እና psychoactive substances፣ እና ያለ ክትትል antipsychotic ማቆም"
+        ]
+      },
+      {
+        "id": "STG4-CH13-13.5", "chapter": 13,
+        "chapterTitleEn": "PSYCHIATRIC DISORDERS", "chapterTitleAm": "የአእምሮ ጤና መታወክ",
+        "section": "13.5", "diagnosisEn": "SUICIDE/SELF-HARM", "diagnosisAm": "ራስን ማጥፋት / ራስን መጉዳት (Suicide/Self-Harm)", "page": 668,
+        "firstLinePharmacological": [
+          "Targeted psychotropic Antidepressant / Mood stabilizer / Antipsychotic (Underlying psychiatric disorder in suicidal/self-harm patient — safe starting/titrated dose per STG, PO with close safety monitoring)"
+        ],
+        "secondLinePharmacological": [
+          "Inpatient psychiatric care / ECT (Imminent suicide risk or severe refractory illness — per psychiatric team)"
+        ],
+        "nutritional": [
+          "በክትትል ወቅት መደበኛ ምግብ እና ፈሳሽ ማቅረብ"
+        ],
+        "nonPharmacological": [
+          "Immediate safety & means restriction፣ continuous observation፣ safety planning እና urgent mental health referral"
+        ],
+        "thingsToAvoid": [
+          "Lethal means (ስለት፣ መድኃኒት ክምችት፣ ገመድ ወዘተ) ተደራሽ ማድረግ እና ታካሚውን ብቻውን መተው"
+        ]
+      },
+      {
+        "id": "STG4-CH13-13.6", "chapter": 13,
+        "chapterTitleEn": "PSYCHIATRIC DISORDERS", "chapterTitleAm": "የአእምሮ ጤና መታወክ",
+        "section": "13.6", "diagnosisEn": "DELIRIUM", "diagnosisAm": "ዲሊሪየም (Delirium)", "page": 669,
+        "firstLinePharmacological": [
+          "Underlying cause correction ± Low-dose Haloperidol (Delirium and severe agitation posing safety risk — low dose per STG with caution in elderly/QT, PO or IM/IV short-term)"
+        ],
+        "secondLinePharmacological": [
+          "Alternative Antipsychotic or Withdrawal protocol (Refractory agitation or substance withdrawal delirium — per STG, PO / IV short-term)"
+        ],
+        "nutritional": [
+          "Dehydration እና malnutrition ማስተካከል፤ aspiration ካለ በጥንቃቄ ፈሳሽ/ምግብ መስጠት"
+        ],
+        "nonPharmacological": [
+          "Reorientation፣ sleep-wake cycle፣ sensory aids፣ fall/tube-pulling prevention እና family presence"
+        ],
+        "thingsToAvoid": [
+          "Deliriumን ሊያባብሱ የሚችሉ አላስፈላጊ sedatives/anticholinergics እና የመውደቅ/የመጎዳት አደጋ"
+        ]
+      },
+      {
+        "id": "STG4-CH13-13.7", "chapter": 13,
+        "chapterTitleEn": "PSYCHIATRIC DISORDERS", "chapterTitleAm": "የአእምሮ ጤና መታወክ",
+        "section": "13.7", "diagnosisEn": "SUBSTANCE RELATED DISORDERS", "diagnosisAm": "ከሱስ / ከንጥረ-ነገር ጋር የተያያዙ መታወኮች (Substance Related Disorders)", "page": 670,
+        "firstLinePharmacological": [
+          "Diazepam + Thiamine (Alcohol withdrawal and Wernicke prophylaxis — per STG withdrawal protocol, PO or IV/IM)",
+          "Naltrexone / Acamprosate / Disulfiram (Alcohol use disorder relapse prevention — per STG, PO long-term)"
+        ],
+        "secondLinePharmacological": [
+          "Methadone / Buprenorphine / Naloxone / Inpatient detox (Opioid dependence/withdrawal/overdose or complicated withdrawal — per STG/addiction protocol)"
+        ],
+        "nutritional": [
+          "Thiamine ድጋፍ (በተለይ በ alcohol use disorder) እና የተመጣጠነ ምግብ/ፈሳሽ"
+        ],
+        "nonPharmacological": [
+          "Motivational interviewing፣ CBT፣ relapse prevention፣ peer/family support groups እና co-occurring mental health care"
+        ],
+        "thingsToAvoid": [
+          "አልኮሆል/ሱስ የሚያስይዙ ንጥረ-ነገሮች፣ እና Disulfiram ላይ ከሆኑ አልኮሆል ወይም አልኮሆል የያዘ ምርት/መድኃኒት"
+        ]
+      },
+      {
+        "id": "STG4-CH14-14.1", "chapter": 14,
+        "chapterTitleEn": "RESPIRATORY DISORDERS", "chapterTitleAm": "የመተንፈሻ አካላት በሽታዎች",
+        "section": "14.1", "diagnosisEn": "COUGH", "diagnosisAm": "ሳል (Cough)", "page": 674,
+        "firstLinePharmacological": [
+          "Etiology-directed therapy: Antibiotic / ICS / Bronchodilator / Antihistamine (Underlying cause of cough — per STG and etiology, PO or Inhaler)"
+        ],
+        "secondLinePharmacological": [
+          "Targeted chronic cough management / Specialist referral (Chronic or refractory cough — per underlying cause)"
+        ],
+        "nutritional": [
+          "በቂ ፈሳሽ መጠጣት እና ጉሮሮን የሚያረጋጉ ሙቅ መጠጦች"
+        ],
+        "nonPharmacological": [
+          "Smoking እና irritants/dust ማስወገድ፣ red flags ካሉ አስቸኳይ ምርመራ"
+        ],
+        "thingsToAvoid": [
+          "ማጨስ፣ ጭስ/አቧራ እና መንስኤው ሳይታወቅ አንቲባዮቲክ በራስ ፈቃድ መውሰድ"
+        ]
+      },
+      {
+        "id": "STG4-CH14-14.2", "chapter": 14,
+        "chapterTitleEn": "RESPIRATORY DISORDERS", "chapterTitleAm": "የመተንፈሻ አካላት በሽታዎች",
+        "section": "14.2", "diagnosisEn": "OBSTRUCTIVE LUNG DISEASES", "diagnosisAm": "የመተንፈሻ መዘጋት በሽታዎች (Asthma / COPD)", "page": 675,
+        "firstLinePharmacological": [
+          "Inhaled Corticosteroid (ICS) + SABA or ICS-formoterol (Asthma controller and reliever — per STG step/severity, Inhalation scheduled + PRN, ongoing)",
+          "Bronchodilator (LAMA/LABA) + SABA ± Systemic steroid/antibiotic in exacerbation (COPD maintenance and acute exacerbations — per STG, Inhalation and PO/IV in exacerbation)"
+        ],
+        "secondLinePharmacological": [
+          "ICS/LABA/LAMA Triple therapy / Long-term Oxygen Therapy (Uncontrolled symptoms/exacerbations or chronic severe hypoxemia — per STG/pulmonology, long-term)"
+        ],
+        "nutritional": [
+          "በ COPD ላይ ክብደት እና የመተንፈስ ጡንቻ ጥንካሬን የሚጠብቅ የተመጣጠነ ምግብ (ከባድ የሆድ መነፋት የሚፈጥሩ ምግቦችን መቀነስ)"
+        ],
+        "nonPharmacological": [
+          "Smoking cessation፣ inhaler technique training፣ written action plan፣ pulmonary rehab እና vaccinations"
+        ],
+        "thingsToAvoid": [
+          "ማጨስ (በጣም የተከለከለ)፣ smoke/allergens/triggers እና controller inhalerን ማቋረጥ"
+        ]
+      },
+      {
+        "id": "STG4-CH14-14.3", "chapter": 14,
+        "chapterTitleEn": "RESPIRATORY DISORDERS", "chapterTitleAm": "የመተንፈሻ አካላት በሽታዎች",
+        "section": "14.3", "diagnosisEn": "PNEUMONIA", "diagnosisAm": "ሳንባ ምች / ኒሞንያ (Pneumonia)", "page": 692,
+        "firstLinePharmacological": [
+          "Amoxicillin or Doxycycline/Macrolide (Mild outpatient CAP — per STG, PO, 5–7 days)",
+          "Ceftriaxone/Ampicillin + Azithromycin (Inpatient non-severe CAP — per STG, IV / PO, 5–7+ days)"
+        ],
+        "secondLinePharmacological": [
+          "Broad-spectrum IV Antibiotics + Respiratory support (Severe/ICU pneumonia or resistant/nosocomial pathogens — per STG/culture/ICU protocol, IV)"
+        ],
+        "nutritional": [
+          "በቂ ፈሳሽ መውሰድ እና ከፍተኛ የመተንፈስ ችግር ካለ aspiration ለመከላከል በጥንቃቄ ቀላል ምግብ መመገብ"
+        ],
+        "nonPharmacological": [
+          "Supplemental oxygen (SpO2 < 90–92%)፣ antipyretics/analgesics፣ early mobilization እና vaccinations"
+        ],
+        "thingsToAvoid": [
+          "ማጨስ እና አንቲባዮቲክን ሳይጨርሱ ማቋረጥ"
+        ]
+      },
+      {
+        "id": "STG4-CH14-14.4", "chapter": 14,
+        "chapterTitleEn": "RESPIRATORY DISORDERS", "chapterTitleAm": "የመተንፈሻ አካላት በሽታዎች",
+        "section": "14.4", "diagnosisEn": "BRONCHIECTASIS", "diagnosisAm": "ብሮንኪዬክታሲስ (Bronchiectasis)", "page": 692,
+        "firstLinePharmacological": [
+          "Targeted Antibiotic e.g. Amoxicillin-clavulanate / Fluoroquinolone (Acute bronchiectasis exacerbation — per STG / culture / Pseudomonas risk, PO or IV, 7–14 days)"
+        ],
+        "secondLinePharmacological": [
+          "Long-term Macrolide / Inhaled therapy or Embolization/Surgery (Frequent exacerbations or massive hemoptysis — per specialist/STG protocol)"
+        ],
+        "nutritional": [
+          "በቂ ፈሳሽ (አክታ ለማቅለጥ) እና ክብደት/የጡንቻ ብዛት የሚጠብቅ ከፍተኛ ፕሮቲንና ካሎሪ ያለው ምግብ"
+        ],
+        "nonPharmacological": [
+          "Airway clearance techniques (chest physiotherapy, postural drainage, active cycle of breathing)፣ vaccinations እና pulmonary rehab"
+        ],
+        "thingsToAvoid": [
+          "ማጨስ፣ ጭስ/አቧራ እና airway clearance ልምምዶችን ማቋረጥ"
+        ]
+      }
+    ];
+
+    const selectEl = document.getElementById("diagnosisSelect");
+    const searchEl = document.getElementById("searchInput");
+
+    function populateDropdown(list) {
+      selectEl.innerHTML = "";
+      list.forEach((d) => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = `Ch ${d.chapter} (${d.section}) — ${d.diagnosisAm} | ${d.diagnosisEn} [p. ${d.page}]`;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function filterDiagnoses() {
+      const q = searchEl.value.trim().toLowerCase();
+      if (!q) {
+        populateDropdown(STG4_PAGES_510_TO_692);
+        return;
+      }
+      const filtered = STG4_PAGES_510_TO_692.filter((d) =>
+        d.diagnosisEn.toLowerCase().includes(q) ||
+        d.diagnosisAm.toLowerCase().includes(q) ||
+        String(d.page).includes(q) ||
+        String(d.chapter).includes(q)
+      );
+      populateDropdown(filtered);
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+      document.getElementById("tab-page1").classList.toggle("active", pageId === "page1");
+      document.getElementById("tab-page2").classList.toggle("active", pageId === "page2");
+      if (pageId === "page2") {
+        renderTreatment();
+      }
+    }
+
+    function saveDiagnosis() {
+      const id = selectEl.value;
+      if (!id) return;
+      localStorage.setItem("savedDiagnosisId", id);
+      renderTreatment(id);
+      showPage("page2");
+    }
+
+    function renderTreatment(overrideId) {
+      const id = overrideId || localStorage.getItem("savedDiagnosisId");
+      const out = document.getElementById("treatmentOutput");
+      const d = STG4_PAGES_510_TO_692.find((item) => item.id === id);
+
+      if (!d) {
+        out.innerHTML = '<p class="empty">እባክዎ መጀመሪያ በ Page 1 ላይ ዲያግኖሲስ መርጠው ያስቀምጡ።</p>';
+        return;
+      }
+
+      const toList = (arr) => arr.map((x) => `<li>${x}</li>`).join("");
+
+      out.innerHTML = `
+        <h2>${d.diagnosisAm} (${d.diagnosisEn})</h2>
+        <div class="meta">ምዕራፍ ${d.chapter}: ${d.chapterTitleAm} (${d.chapterTitleEn}) — ክፍል ${d.section} — ገጽ ${d.page}</div>
+
+        <div class="tx-box">
+          <h3>1st-Line Pharmacological Treatment</h3>
+          <ul>${toList(d.firstLinePharmacological)}</ul>
+        </div>
+
+        <div class="tx-box second">
+          <h3>2nd-Line Pharmacological Treatment</h3>
+          <ul>${toList(d.secondLinePharmacological)}</ul>
+        </div>
+
+        <div class="tx-box nutritional">
+          <h3>Nutritional Management</h3>
+          <ul>${toList(d.nutritional)}</ul>
+        </div>
+
+        <div class="tx-box non-pharma">
+          <h3>Non-Pharmacological Management</h3>
+          <ul>${toList(d.nonPharmacological)}</ul>
+        </div>
+
+        <div class="tx-box avoid">
+          <h3>የተከለከሉ ነገሮች (Things to Avoid / Contraindications)</h3>
+          <ul>${toList(d.thingsToAvoid)}</ul>
+        </div>
+
+        <button class="btn" onclick="showPage('page1')">← ሌላ ዲያግኖሲስ ምረጥ (Page 1)</button>
+      `;
+    }
+
+    populateDropdown(STG4_PAGES_510_TO_692);
+    const saved = localStorage.getItem("savedDiagnosisId");
+    if (saved) selectEl.value = saved;
+  </script>
+</body>
+</html>
